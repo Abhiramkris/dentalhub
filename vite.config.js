@@ -5,7 +5,11 @@ import { readFileSync } from 'fs'
 function seoPlugin() {
   return {
     name: 'html-seo-injection',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
+      // Only inject home SEO into the root index.html
+      if (ctx.path && ctx.path !== '/index.html' && ctx.path !== '/') {
+        return html
+      }
       try {
         const configPath = resolve(__dirname, 'seoconfig.json')
         const config = JSON.parse(readFileSync(configPath, 'utf-8'))
