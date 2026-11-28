@@ -86,19 +86,20 @@ document.addEventListener('DOMContentLoaded', () => {
           message: messageContent
         })
       })
-      .then(response => {
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error('Failed to submit');
+          throw new Error(data.error || 'Failed to submit form');
         }
-        return response.json();
+        return data;
       })
-      .then(data => {
-        alert(`Thank you, ${name}. Your appointment request for ${date} has been submitted successfully. Our team will contact you soon.`);
+      .then((data) => {
+        alert(`Thank you, ${name}! Your appointment request for ${date} has been submitted successfully. Our team will contact you soon.`);
         bookingForm.reset();
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Error submitting form:', error);
-        alert('There was a problem submitting your request. Please try again or call us directly.');
+        alert('There was a problem submitting your request: ' + (error.message || 'Please try again or call us directly.'));
       })
       .finally(() => {
         submitBtn.textContent = originalBtnText;
